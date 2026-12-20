@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>References: <!--TITLE--></title>
+<style>
+:root {
+  --ground: #131313; --dot: #2c2c2c;
+  --ink: #ececec; --text: #cfcfcf; --mute: #8f8f8f; --faint: #5f5f5f;
+  --line: rgba(255,255,255,.11); --panel: #1b1b1b;
+  --mark: #ff3d84; --mark-soft: rgba(255,61,132,.14);
+  --inv: 1;
+  --font: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink);
+  font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+#vp { position: fixed; inset: 0; cursor: grab; touch-action: none;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.4px); }
+#vp.drag { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#world.glide { transition: transform .5s cubic-bezier(.22,.75,.2,1); }
+a { color: inherit; }
+
+/* brief */
+.brief { position: absolute; width: 460px; }
+.kicker { color: var(--mute); font-size: 14px; }
+.brief h1 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; font-weight: 600; margin: 8px 0 28px; }
+.step { border-top: 1px solid var(--line); padding: 22px 0 26px; }
+.step h3 { font-size: 14px; font-weight: 500; color: var(--mute); margin: 0 0 12px; display: flex; gap: 10px; }
+.step h3 span { color: var(--faint); font-variant-numeric: tabular-nums; }
+.step p { margin: 0 0 12px; color: var(--text); }
+.test { color: var(--ink) !important; font-size: 18px; line-height: 1.4; }
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 16px 0 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.layers div { padding: 12px 14px; color: var(--faint); }
+.layers div + div { border-left: 1px solid var(--line); }
+.layers b { display: block; font-weight: 600; font-size: 16px; }
+.layers small { font-size: 13px; }
+.layers .on { background: var(--ink); color: #161616; }
+.layers .on small { color: #4a4a4a; }
+.parked { margin: 6px 0 0; padding: 0; list-style: none; color: var(--mute); font-size: 14px; }
+.parked li { padding: 3px 0; }
+.bar { margin: 0; padding: 0; list-style: none; counter-reset: b; }
+.bar li { counter-increment: b; display: grid; grid-template-columns: 22px 1fr; padding: 4px 0; color: var(--text); }
+.bar li::before { content: counter(b); color: var(--faint); font-variant-numeric: tabular-nums; }
+.plist { margin: 0; padding: 0; list-style: none; }
+.plist li { display: grid; grid-template-columns: 34px 1fr; padding: 7px 0; cursor: pointer; color: var(--text); }
+.plist li:hover { color: var(--ink); }
+.plist li span { color: var(--faint); }
+.stats { color: var(--faint); font-size: 13px; }
+.stats .err { color: #ff8a65; }
+
+/* problem header */
+.prob { position: absolute; width: 380px; }
+.prob .pid { color: var(--faint); font-size: 14px; font-variant-numeric: tabular-nums; }
+.prob h2 { font-size: 32px; line-height: 1.14; letter-spacing: -.015em; font-weight: 600; margin: 6px 0 16px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px 3px 8px; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.chip.outer::before { background: transparent; border: 1px solid var(--ink); }
+.prob .why { color: var(--mute); font-size: 14px; margin: 10px 0 22px; }
+.prob .lbl { color: var(--faint); font-size: 13px; margin: 0 0 4px; }
+.prob .abs { font-size: 18px; line-height: 1.4; color: var(--ink); margin: 0 0 20px; }
+.prob .srch { color: var(--mute); font-size: 14px; margin: 0; }
+
+/* reference frame */
+.frame { position: absolute; }
+.flabel { position: absolute; left: 0; bottom: 100%; margin-bottom: max(12px, calc(8px * var(--inv))); max-width: 100%;
+  font-size: max(14px, calc(11px * var(--inv))); line-height: 1.2; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flabel b { color: var(--ink); font-weight: 600; }
+.flabel .pk { color: var(--mark); font-weight: 600; }
+.flabel a { text-decoration: none; }
+.flabel a:hover { text-decoration: underline; }
+.shotwrap { position: absolute; left: 0; top: 0; }
+.shot { position: relative; border-radius: 6px; overflow: hidden; outline: 1px solid var(--line); background: #000; }
+.shot img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+.shot .miss { display: block; padding: 40px 24px; color: #ff8a65; }
+.spot { position: absolute; border-radius: 4px; transition: box-shadow .2s ease; pointer-events: none; }
+.shot.focus .spot.on { box-shadow: 0 0 0 9999px rgba(0,0,0,.55); }
+.marks { position: absolute; inset: 0; pointer-events: none; }
+.mk { position: absolute; border: 2px solid var(--mark); border-radius: 4px; pointer-events: auto; cursor: default;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.2); }
+.badge { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--mark); color: #fff;
+  font: 600 12px/22px var(--font); text-align: center; font-variant-numeric: tabular-nums; flex: none; }
+.mk .badge { position: absolute; left: 0; top: 0; transform: translate(-78%, -78%); box-shadow: 0 0 0 2px var(--ground); }
+.mk.on { background: var(--mark-soft); }
+.notes { position: absolute; top: 0; }
+.note { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 8px 10px; margin: 0 -10px 2px; border-radius: 6px; color: var(--text); }
+.note.on { background: var(--mark-soft); color: var(--ink); }
+.note .badge { margin-top: 1px; }
+.lesson { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; font-size: 14px; color: var(--mute); }
+.lesson p { margin: 0 0 8px; }
+.lesson b { color: var(--text); font-weight: 500; }
+
+/* controls */
+.dock { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px;
+  background: #202020; border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+.dock button { all: unset; cursor: pointer; padding: 6px 11px; border-radius: 7px; font-size: 13px; color: var(--text); }
+.dock button:hover { background: #2c2c2c; color: var(--ink); }
+.dock button.on { background: #333; color: var(--ink); }
+.dock button kbd { font: inherit; color: var(--faint); margin-left: 6px; }
+.dock .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+.dock .zoom { color: var(--faint); font-size: 12px; min-width: 44px; text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .dock button kbd { display: none; } }
+</style>
+</head>
+<body>
+<div id="vp"><div id="world"></div></div>
+<nav class="dock" id="dock" title="Drag or scroll to move. Pinch or ⌘ scroll to zoom. Arrow keys step through frames. Double-click a frame to focus it."></nav>
+<script>
+const HUNT = /*HUNT*/null;
+const world = document.getElementById('world'), vp = document.getElementById('vp'), dock = document.getElementById('dock');
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const KIND = { shipped: 'Shipped product', outside: 'Outside the category', concept: 'Concept' };
+const IMG_W = 680, NOTE_GAP = 40, NOTE_W = 320, FRAME_GAP = 140, ROW_GAP = 220, HEAD_W = 380, HEAD_GAP = 90, BRIEF_W = 460, BRIEF_GAP = 140;
+
+// ---------- build ----------
+const L = HUNT.layer;
+const brief = el('section', 'brief');
+brief.innerHTML = `<div class="kicker">Reference hunt</div><h1>${esc(String(HUNT.ask || '').replace(/^./, (c) => c.toUpperCase()))}</h1>
+<div class="step"><h3><span>1</span>The job</h3><p>${esc(HUNT.job)}</p></div>
+<div class="step"><h3><span>2</span>What are we solving</h3>
+${L ? `<p class="test">${esc(L.test || 'If this were drawn perfectly, would the person still fail at the job?')}</p>
+<div class="layers"><div class="${L.verdict === 'core' ? 'on' : ''}"><b>Core</b><small>The job and the information</small></div><div class="${L.verdict === 'outer' ? 'on' : ''}"><b>Outer</b><small>Look and feel</small></div></div>
+<p>${esc(L.reason)}</p>${(L.outer || []).length ? `<p class="kicker" style="margin:16px 0 2px">Outer layer, parked until the core is settled</p><ul class="parked">${L.outer.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}`
+ : '<p class="stats err">No layer verdict yet.</p>'}</div>
+<div class="step"><h3><span>3</span>The bar, written before looking</h3><ul class="bar">${HUNT.bar.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></div>
+<div class="step"><h3><span>4</span>The problems</h3><ul class="plist">${HUNT.questions.map((q, i) => `<li data-go="${i + 1}"><span>${esc(q.id)}</span>${esc(q.q)}</li>`).join('')}</ul></div>
+<div class="step stats">${HUNT.stats.problems} problems · ${HUNT.stats.refs} references · ${HUNT.stats.marks} marks · ${HUNT.stats.outside}% from outside the category
+${HUNT.errors.length ? `<div class="err">${HUNT.errors.map(esc).join('<br>')}</div>` : ''}${HUNT.warns.length ? `<div>${HUNT.warns.map(esc).join('<br>')}</div>` : ''}</div>`;
+world.appendChild(brief);
+brief.querySelectorAll('[data-go]').forEach((li) => li.addEventListener('click', () => goTo(+li.dataset.go)));
+
+const rows = HUNT.questions.map((q) => {
+  const head = el('section', 'prob');
+  head.innerHTML = `<div class="pid">${esc(q.id)}</div><h2>${esc(q.q)}</h2>
+${q.layer ? `<span class="chip ${q.layer === 'outer' ? 'outer' : ''}">${q.layer === 'outer' ? 'Outer layer: look and feel' : 'Core layer: job and information'}</span>` : ''}
+${q.layerWhy ? `<p class="why">${esc(q.layerWhy)}</p>` : '<p class="why"></p>'}
+${q.abstract ? `<p class="lbl">Asked without the category</p><p class="abs">${esc(q.abstract)}</p>` : ''}
+${q.searches ? `<p class="lbl">Searched</p><p class="srch">${q.searches.map(esc).join(' · ')}</p>` : ''}`;
+  world.appendChild(head);
+  const refs = HUNT.refs.filter((r) => r.q === q.id).sort((a, b) => (b.pick ? 1 : 0) - (a.pick ? 1 : 0));
+  const frames = refs.map((r) => {
+    const f = el('article', 'frame');
+    const label = el('div', 'flabel', `<b>${esc(r.title)}</b>  ·  ${esc(r.maker || '')}  ·  ${esc(KIND[r.kind] || r.kind)}${r.pick ? '  ·  <span class="pk">Pick</span>' : ''}${r.url ? `  ·  <a href="${esc(r.url)}" target="_blank" rel="noopener">Source ↗</a>` : ''}`);
+    label.style.whiteSpace = 'pre';
+    const wrap = el('div', 'shotwrap'); wrap.style.width = IMG_W + 'px';
+    const shot = el('div', 'shot');
+    const marks = el('div', 'marks');
+    if (r.shot) { const img = new Image(); img.src = r.shot; img.alt = r.title; img.draggable = false; shot.appendChild(img); }
+    else shot.appendChild(el('span', 'miss', 'No image: ' + esc(r.err || 'capture failed')));
+    const notes = el('div', 'notes'); notes.style.left = IMG_W + NOTE_GAP + 'px'; notes.style.width = NOTE_W + 'px';
+    r.marks.forEach((m, j) => {
+      const pos = `left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%`;
+      const spot = el('div', 'spot'); spot.style.cssText = pos; shot.appendChild(spot);
+      const mk = el('div', 'mk', `<span class="badge">${j + 1}</span>`); mk.style.cssText = pos; marks.appendChild(mk);
+      const note = el('div', 'note', `<span class="badge">${j + 1}</span><span>${esc(m.note)}</span>`); notes.appendChild(note);
+      const on = (v) => { mk.classList.toggle('on', v); note.classList.toggle('on', v); spot.classList.toggle('on', v); shot.classList.toggle('focus', v); };
+      for (const t of [mk, note]) { t.addEventListener('pointerenter', () => on(true)); t.addEventListener('pointerleave', () => on(false)); }
+    });
+    if (r.take || r.dontCopy) notes.appendChild(el('div', 'lesson', `${r.take ? `<p><b>Take</b>  ${esc(r.take)}</p>` : ''}${r.dontCopy ? `<p><b>Don't copy</b>  ${esc(r.dontCopy)}</p>` : ''}`));
+    wrap.append(shot, marks);
+    f.append(label, wrap, notes);
+    world.appendChild(f);
+    return { f, wrap, notes };
+  });
+  return { head, frames };
+});
+
+// ---------- layout (after images know their size) ----------
+let items = [], rowBoxes = [], all = null;
+function layout() {
+  items = []; rowBoxes = [];
+  brief.style.left = '0px'; brief.style.top = '0px';
+  items.push(box(brief, 0, 0, BRIEF_W, brief.offsetHeight));
+  let y = 0; const x0 = BRIEF_W + BRIEF_GAP;
+  rows.forEach(({ head, frames }) => {
+    head.style.left = x0 + 'px'; head.style.top = y + 'px';
+    let h = head.offsetHeight, x = x0 + HEAD_W + HEAD_GAP; const rowItems = [box(head, x0, y, HEAD_W, head.offsetHeight)];
+    frames.forEach(({ f, wrap, notes }) => {
+      const fh = Math.max(wrap.offsetHeight, notes.offsetHeight), fw = IMG_W + NOTE_GAP + NOTE_W;
+      f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.width = fw + 'px'; f.style.height = fh + 'px';
+      rowItems.push(box(f, x, y, fw, fh)); h = Math.max(h, fh); x += fw + FRAME_GAP;
+    });
+    items.push(...rowItems); rowBoxes.push({ x: x0, y, w: x - FRAME_GAP - x0, h, first: rowItems.slice(0, 2) });
+    y += h + ROW_GAP;
+  });
+  const xs = items.map((b) => b.x + b.w), ys = items.map((b) => b.y + b.h);
+  all = { x: 0, y: -60, w: Math.max(...xs), h: Math.max(...ys) + 60 };
+}
+const box = (node, x, y, w, h) => ({ node, x, y, w, h });
+
+// ---------- camera ----------
+let cam = { s: 1, x: 0, y: 0 };
+function apply(glide) {
+  world.classList.toggle('glide', !!glide);
+  world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
+  world.style.setProperty('--inv', Math.min(6, 1 / cam.s).toFixed(3));
+  const g = 24 * cam.s * (cam.s < 0.45 ? 4 : 1);
+  vp.style.backgroundSize = `${g}px ${g}px`; vp.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
+  zoomLabel.textContent = Math.round(cam.s * 100) + '%';
+}
+function fit(b, pad = 0.9, maxS = 1, align = 'center') {
+  const W = innerWidth, H = innerHeight - 70;
+  const s = Math.min(maxS, (W * pad) / b.w, (H * pad) / b.h);
+  cam.s = s;
+  cam.x = align === 'left' ? Math.max(40, (W - W * pad) / 2) - b.x * s : (W - b.w * s) / 2 - b.x * s;
+  cam.y = (H - b.h * s) / 2 - b.y * s + 10;
+  apply(true); setActive();
+}
+const union = (bs) => { const x = Math.min(...bs.map((b) => b.x)), y = Math.min(...bs.map((b) => b.y)); return { x, y, w: Math.max(...bs.map((b) => b.x + b.w)) - x, h: Math.max(...bs.map((b) => b.y + b.h)) - y }; };
+let cursor = 0, mode = 'fit';
+function goTo(n) { // 0 = brief, 1..n = problem rows
+  mode = n === 0 ? 'brief' : 'p' + n;
+  if (n === 0) { cursor = 0; fit(items[0], 0.92, 1.1); return; }
+  const r = rowBoxes[n - 1]; cursor = items.indexOf(r.first[0]);
+  fit(union(r.first), 0.92, 1, 'left');
+}
+function step(d) {
+  cursor = Math.max(0, Math.min(items.length - 1, cursor + d));
+  const b = items[cursor]; mode = 'step';
+  fit({ x: b.x - 20, y: b.y - 50, w: b.w + 40, h: b.h + 70 }, 0.94, 1.15);
+}
+function fitAll() { mode = 'fit'; fit(all, 0.94, 1); }
+
+// dock
+const btns = [['Brief', '0', () => goTo(0), 'brief'], ...HUNT.questions.map((q, i) => [q.id, String(i + 1), () => goTo(i + 1), 'p' + (i + 1)]), ['Fit all', 'F', fitAll, 'fit']];
+btns.forEach(([t, k, fn, m]) => { const b = el('button', '', `${esc(t)}<kbd>${k}</kbd>`); b.dataset.mode = m; b.addEventListener('click', fn); dock.appendChild(b); });
+dock.appendChild(el('span', 'sep')); const zoomLabel = el('span', 'zoom'); dock.appendChild(zoomLabel);
+function setActive() { dock.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode)); }
+
+// pan and zoom
+function zoomAt(f, px, py) {
+  const s = Math.max(0.05, Math.min(4, cam.s * f)); const k = s / cam.s;
+  cam.x = px - (px - cam.x) * k; cam.y = py - (py - cam.y) * k; cam.s = s; mode = ''; apply(false); setActive();
+}
+vp.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY * (e.ctrlKey && !e.metaKey ? 0.01 : 0.002)), e.clientX, e.clientY);
+  else { cam.x -= e.deltaX; cam.y -= e.deltaY; mode = ''; apply(false); setActive(); }
+}, { passive: false });
+let drag = null;
+vp.addEventListener('pointerdown', (e) => { if (e.target.closest('a,button,.plist')) return; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; vp.classList.add('drag'); vp.setPointerCapture(e.pointerId); });
+vp.addEventListener('pointermove', (e) => { if (!drag) return; cam.x = drag.cx + e.clientX - drag.x; cam.y = drag.cy + e.clientY - drag.y; mode = ''; apply(false); setActive(); });
+const end = () => { drag = null; vp.classList.remove('drag'); };
+vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+vp.addEventListener('dblclick', (e) => { const f = e.target.closest('.frame,.prob,.brief'); if (!f) return; cursor = items.findIndex((b) => b.node === f); step(0); });
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) { if (e.key === '0') { e.preventDefault(); zoomAt(1 / cam.s, innerWidth / 2, innerHeight / 2); } return; }
+  if (e.key === 'f' || e.key === 'F') fitAll();
+  else if (/^[0-9]$/.test(e.key) && +e.key <= rows.length) goTo(+e.key);
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); step(-1); }
+  else if (e.key === '+' || e.key === '=') zoomAt(1.25, innerWidth / 2, innerHeight / 2);
+  else if (e.key === '-') zoomAt(0.8, innerWidth / 2, innerHeight / 2);
+});
+addEventListener('resize', () => { if (mode === 'fit') fitAll(); });
+
+// start once images and fonts are in, then open on the brief beside the first problem
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => {
+  layout();
+  // open on the brief at reading size, with the first problem's references running off to the right
+  mode = 'start'; cam.s = Math.min(0.9, (innerHeight - 80) / 900, innerWidth / 1150); cam.x = 56; cam.y = 84; apply(false); setActive();
+  document.body.dataset.ready = '1';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+{
+  "ask": "dashboard UI for an API product",
+  "job": "A developer opens it the morning after shipping an integration, to see whether it is healthy and what it costs, and decides whether to dig in or move on.",
+  "bar": [
+    "Shipped and used by real people (outside references: a real object or system in daily use)",
+    "Works at our real scale: 40+ items, long names, quiet days and spikes",
+    "The answer is readable in under 3 seconds without hovering",
+    "Named maker whose craft we would stand behind"
+  ],
+  "quotas": {
+    "outside": 0.3
+  },
+  "questions": [
+    {
+      "id": "P1",
+      "q": "Spot the one failing source among 40 at a glance",
+      "abstract": "How do you show many things' state so the odd one out pops?",
+      "searches": [
+        "status page uptime bars",
+        "market heat map",
+        "departure board"
+      ],
+      "layer": "core",
+      "layerWhy": "Which source is failing is a question of how state is laid out across 40 items, not of colour or type."
+    },
+    {
+      "id": "P2",
+      "q": "Tell whether today's number is normal",
+      "abstract": "How does a number show it is unusual for itself, not just big or small?",
+      "searches": [
+        "previous close line",
+        "compare to previous period",
+        "weather normal range band"
+      ],
+      "layer": "core",
+      "layerWhy": "A bare number can't say \"normal\". It needs a comparison built in, which is an information decision."
+    },
+    {
+      "id": "P3",
+      "q": "Get from a spike to its cause in one step",
+      "abstract": "How do you go from 'something changed' to 'why' without leaving the chart?",
+      "searches": [
+        "select anomaly compare to baseline",
+        "events annotated on time series",
+        "why is it up"
+      ],
+      "layer": "core",
+      "layerWhy": "Getting to a cause is a path through the data (select, compare, explain), not a visual treatment."
+    }
+  ],
+  "refs": [
+    {
+      "q": "P1",
+      "title": "GitHub Status",
+      "maker": "GitHub",
+      "kind": "shipped",
+      "sourceType": "product",
+      "url": "https://www.githubstatus.com",
+      "pick": true,
+      "mechanism": "One summary line (\"All Systems Operational\") answers \"is anything wrong?\" before any detail, then every component sits in an identical row with one state icon and a 90-day bar of daily cells, so a single non-green icon or cell breaks an otherwise uniform field.",
+      "take": "A one-line verdict above the list, and identical rows so the exception is the only thing that differs.",
+      "dontCopy": "The illustrated header and the two-column card grid; at 40 sources the rows need to be denser.",
+      "marks": [
+        {
+          "x": 15.7,
+          "y": 35.4,
+          "w": 68.6,
+          "h": 7,
+          "note": "One verdict line answers \"is anything wrong?\" before any detail."
+        },
+        {
+          "x": 16.7,
+          "y": 55.1,
+          "w": 32.8,
+          "h": 14.2,
+          "note": "Every component gets the same row: name, state icon, 90 days of cells, uptime. Only the state varies."
+        },
+        {
+          "x": 51.1,
+          "y": 93.6,
+          "w": 31.8,
+          "h": 4.7,
+          "note": "A bad day is one coloured cell in a uniform strip, so it shows without reading a number."
+        }
+      ]
+    },
+    {
+      "q": "P1",
+      "title": "S&P 500 map",
+      "maker": "Finviz",
+      "kind": "outside",
+      "sourceType": "other field",
+      "url": "https://finviz.com/map",
+      "image": "images/finviz.jpg",
+      "pick": true,
+      "mechanism": "Every company is a tile whose area is its size and whose colour is its change, so a whole market reads as one green field and the few red tiles jump out without reading a single label.",
+      "take": "Colour only for state, area for importance, and no gaps that break the field, so the odd tile pops.",
+      "dontCopy": "The red-green scale (colour-blind risk) and the finance density; we have 40 items, not 500.",
+      "marks": [
+        {
+          "x": 15.5,
+          "y": 57.7,
+          "w": 10.4,
+          "h": 6.8,
+          "note": "The few losers are red tiles in a green field. You see them before you read a label."
+        },
+        {
+          "x": 15.5,
+          "y": 70.8,
+          "w": 15.1,
+          "h": 22.6,
+          "note": "Area is market cap, so importance is carried by size and colour is free for state."
+        },
+        {
+          "x": 15.7,
+          "y": 34.7,
+          "w": 29.2,
+          "h": 2.8,
+          "note": "Grouped by sector with thin labels and no gutters, so a whole bad sector reads as one patch."
+        },
+        {
+          "x": 73.9,
+          "y": 94.9,
+          "w": 25.3,
+          "h": 3.4,
+          "note": "One scale from -3% to +3% centred on zero: colour means \"how far from flat\"."
+        }
+      ]
+    },
+    {
+      "q": "P1",
+      "title": "Split-flap departure board, Trenton",
+      "maker": "Solari di Udine (photo: Wikimedia Commons)",
+      "kind": "outside",
+      "sourceType": "physical object",
+      "url": "https://commons.wikimedia.org/wiki/File:Trenton_Transit_Center_Solari_board_July_2026_1.jpg",
+      "image": "images/solari.jpg",
+      "mechanism": "Every row has the same fixed columns, so the eye runs down one column (status) instead of reading across rows, and a change flips only the cell that changed, with a sound you notice from across the hall.",
+      "take": "A fixed status column read top to bottom, and change shown as motion in that one cell.",
+      "dontCopy": "The mechanical look and the noise; the lesson is the fixed column and the cell-level change.",
+      "marks": [
+        {
+          "x": 33,
+          "y": 35.6,
+          "w": 4.8,
+          "h": 5.8,
+          "note": "The only state that needs action, ALL ABOARD, is the only coloured text on the board."
+        },
+        {
+          "x": 43.9,
+          "y": 32.2,
+          "w": 22.5,
+          "h": 9.7,
+          "note": "Same columns in the same order on every row: time, number, train, destination. The eye runs down one column."
+        },
+        {
+          "x": 80.5,
+          "y": 26.1,
+          "w": 8.6,
+          "h": 12.5,
+          "note": "Normal is blank flaps, not \"On time\" repeated. Quiet means fine."
+        }
+      ]
+    },
+    {
+      "q": "P2",
+      "title": "Apple stock quote",
+      "maker": "Google Finance",
+      "kind": "outside",
+      "sourceType": "other field",
+      "url": "https://www.google.com/finance/quote/AAPL:NASDAQ",
+      "image": "images/gfinance.jpg",
+      "pick": true,
+      "mechanism": "The number carries its own baseline: a dotted \"Prev. close\" line runs through the chart and the change is printed as +2.75% (+9.03) Today, so you judge today against yesterday instead of guessing whether 337 is a lot.",
+      "take": "Every headline number gets its own comparison line and a signed change, not a bare value.",
+      "dontCopy": "Green-for-up on things where up is bad (errors, cost): the colour must follow good or bad, not the sign.",
+      "marks": [
+        {
+          "x": 22.2,
+          "y": 24.4,
+          "w": 21.7,
+          "h": 3.8,
+          "note": "The price arrives already compared: signed change, percent and an up icon beside it."
+        },
+        {
+          "x": 25.8,
+          "y": 51.4,
+          "w": 46.9,
+          "h": 3.4,
+          "note": "A dotted line at yesterday's close turns the chart into \"above or below normal\"."
+        },
+        {
+          "x": 54.5,
+          "y": 40.2,
+          "w": 18.3,
+          "h": 4,
+          "note": "After the close the line turns grey: live versus settled shown by colour, no label."
+        }
+      ]
+    },
+    {
+      "q": "P2",
+      "title": "Plausible live demo",
+      "maker": "Plausible",
+      "kind": "shipped",
+      "sourceType": "product",
+      "url": "https://plausible.io/plausible.io",
+      "mechanism": "Each top number shows a small signed change against the previous period right under it (350k, down 34%), so the row of numbers doubles as a row of trend verdicts.",
+      "take": "A change badge under each metric, compared to the same length of time before.",
+      "dontCopy": "Comparing to the previous period only; a weekly product needs same-weekday comparison or quiet Sundays look like outages.",
+      "marks": [
+        {
+          "x": 12.6,
+          "y": 15.9,
+          "w": 11.7,
+          "h": 7.4,
+          "note": "Every metric carries its change against the previous period as an arrow and a percent."
+        },
+        {
+          "x": 63.5,
+          "y": 19.3,
+          "w": 6.8,
+          "h": 2.9,
+          "note": "Bounce rate down is green: colour follows good or bad, not up or down."
+        },
+        {
+          "x": 76.8,
+          "y": 10.4,
+          "w": 7.9,
+          "h": 3.1,
+          "note": "The comparison window is set once at the top, so every badge means the same thing."
+        }
+      ]
+    },
+    {
+      "q": "P2",
+      "title": "New York climate year-round",
+      "maker": "WeatherSpark",
+      "kind": "outside",
+      "sourceType": "other field",
+      "url": "https://weatherspark.com/y/23912/Average-Weather-in-New-York-City-New-York-United-States-Year-Round",
+      "scrollTo": 700,
+      "mechanism": "The whole typical year is drawn as bands of conditions and today is a single \"Now\" marker placed on it, so \"is this normal for this time of year\" is read from where the marker sits, not from a number.",
+      "take": "Show the usual range for this time as a band and place today on it.",
+      "dontCopy": "The rainbow of condition bands; one neutral band is enough for a metric.",
+      "marks": [
+        {
+          "x": 81.7,
+          "y": 6.3,
+          "w": 7.4,
+          "h": 34.1,
+          "note": "A \"Now\" line cuts through every band, so today is read against the whole year."
+        },
+        {
+          "x": 10.3,
+          "y": 23.6,
+          "w": 79.4,
+          "h": 4,
+          "note": "Raw temperatures become named bands (cold, comfortable, warm), so \"normal for now\" is a word."
+        },
+        {
+          "x": 26.4,
+          "y": 77.3,
+          "w": 32.1,
+          "h": 20.2,
+          "note": "Each season is a range on a 12-month strip: you see where \"usual\" starts and ends."
+        }
+      ]
+    },
+    {
+      "q": "P3",
+      "title": "BubbleUp outliers",
+      "maker": "Honeycomb",
+      "kind": "shipped",
+      "sourceType": "docs",
+      "url": "https://docs.honeycomb.io/get-started/honeycomb/core-analysis-loop",
+      "pick": true,
+      "mechanism": "You draw a box around the odd area of the chart and every field is redrawn as a paired mini-histogram, blue for everything else and orange for the selection, ranked so the field that differs most is first and the likely cause is the top-left tile.",
+      "take": "Select the spike, get a ranked list of what is different about it, without writing a query.",
+      "dontCopy": "The heatmap as the starting chart; for a usage view a simple time series with a brushable range is enough.",
+      "image": "images/bubbleup.jpg",
+      "marks": [
+        {
+          "x": 35.3,
+          "y": 3.5,
+          "w": 24.8,
+          "h": 10.7,
+          "note": "Drag a box over the odd part of the heatmap. The selection becomes the question."
+        },
+        {
+          "x": 29.4,
+          "y": 30.3,
+          "w": 12.5,
+          "h": 2.2,
+          "note": "Every field is compared, selection against baseline, in two fixed colours: successful and failed."
+        },
+        {
+          "x": 0,
+          "y": 33.1,
+          "w": 19.5,
+          "h": 14.5,
+          "note": "Ranked by difference, so the first card already says \"it's us-east-1a\"."
+        },
+        {
+          "x": 87,
+          "y": 27.5,
+          "w": 8,
+          "h": 6.2,
+          "note": "63 candidates, ranked and paged, best first, with no query written."
+        }
+      ]
+    },
+    {
+      "q": "P3",
+      "title": "Annotations on the traffic chart",
+      "maker": "Plausible",
+      "kind": "shipped",
+      "sourceType": "docs",
+      "url": "https://plausible.io/docs/annotations",
+      "scrollTo": 500,
+      "mechanism": "Notes sit as small markers along the bottom edge of the main chart, out of the data, and open on hover, so a spike and the note that explains it share one place without covering the line.",
+      "take": "Markers on the chart edge, not on the line, so the data stays readable.",
+      "dontCopy": "Manual notes as the only source; events we already know about should appear on their own.",
+      "marks": [
+        {
+          "x": 33.1,
+          "y": 38.9,
+          "w": 11.5,
+          "h": 14.7,
+          "note": "The note sits in the same tooltip as the number: \"Remove GA post went viral\"."
+        },
+        {
+          "x": 31.8,
+          "y": 63.8,
+          "w": 2.1,
+          "h": 3.1,
+          "note": "Markers sit on the axis, not on the line, so the data stays clean."
+        },
+        {
+          "x": 65.7,
+          "y": 63.8,
+          "w": 2.2,
+          "h": 3.1,
+          "note": "The second spike has its marker too: each jump gets a slot for its cause."
+        }
+      ]
+    },
+    {
+      "q": "P3",
+      "title": "Explore annotations",
+      "maker": "Coralogix",
+      "kind": "shipped",
+      "sourceType": "docs",
+      "url": "https://coralogix.com/docs/user-guides/monitoring-and-insights/annotations",
+      "image": "images/coralogix.jpg",
+      "mechanism": "Deploys and config changes are drawn as dashed vertical markers on the same time axis as the data, and hovering the bar next to one shows the counts and the change (\"Deployed llm to dev\") together in one tooltip.",
+      "take": "Our own events (deploys, key rotations, plan changes) drawn on the usage chart itself.",
+      "dontCopy": "The dense log-explorer toolbar around it.",
+      "marks": [
+        {
+          "x": 34,
+          "y": 67.2,
+          "w": 3.3,
+          "h": 22.8,
+          "note": "Deploys are dashed lines drawn behind the bars."
+        },
+        {
+          "x": 36,
+          "y": 49.1,
+          "w": 19.8,
+          "h": 9.8,
+          "note": "The deploy name and commit sit in the same tooltip as the counts: cause next to effect."
+        },
+        {
+          "x": 68.4,
+          "y": 11.8,
+          "w": 9.5,
+          "h": 5.5,
+          "note": "Annotations are a toggle on the chart, so the clean view is one click away."
+        }
+      ]
+    },
+    {
+      "q": "P3",
+      "title": "Why is it up",
+      "maker": "Google Finance",
+      "kind": "outside",
+      "sourceType": "other field",
+      "url": "https://www.google.com/finance/quote/AAPL:NASDAQ",
+      "image": "images/gfinance.jpg",
+      "pick": true,
+      "mechanism": "Above the price, a one-line question (\"Why is AAPL up 2.75%?\") with Dive deeper turns the moment you notice a change into a single tap to its explanation, written in the same words you would ask.",
+      "take": "When a metric moves past normal, offer the \"why\" as a line right where the number is.",
+      "dontCopy": "An AI summary as the answer; for us the why should be real events and the fields that differ.",
+      "marks": [
+        {
+          "x": 22.4,
+          "y": 9.6,
+          "w": 52.2,
+          "h": 5.8,
+          "note": "The page asks the question you already have, above the price, with \"Dive deeper\"."
+        },
+        {
+          "x": 77.6,
+          "y": 28.9,
+          "w": 20.8,
+          "h": 9.1,
+          "note": "Suggested questions name the actual move (2.75%), not generic help."
+        },
+        {
+          "x": 22.2,
+          "y": 73.3,
+          "w": 52.4,
+          "h": 4.4,
+          "note": "A one-line plain summary of the recent move sits above the table of numbers."
+        }
+      ]
+    }
+  ],
+  "layer": {
+    "test": "If this were drawn perfectly, would the developer still fail at the job?",
+    "verdict": "core",
+    "reason": "Yes. No styling of today's numbers tells a developer which source is failing, whether a number is normal, or why it moved. Those are decisions about what is shown and how it is compared, so the hunt is for information structure. Look comes after.",
+    "outer": [
+      "Type scale for dense numbers in a narrow column",
+      "State colours that hold in light and dark themes",
+      "Chart line and fill style"
+    ]
+  }
+}
